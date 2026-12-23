@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Sulver Design"
+description = "Site da Sulver Design para apresentar soluções digitais para negócios locais e receber pedidos de orçamento."
+version = "1.0.0"
+id = "artifacts/sulver-design"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22683
+
+[services.development]
+run = "pnpm --filter @workspace/sulver-design run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sulver-design", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/sulver-design/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22683"
+BASE_PATH = "/"
