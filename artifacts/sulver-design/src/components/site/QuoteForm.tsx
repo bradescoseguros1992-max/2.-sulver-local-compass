@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatPhoneBR, quoteSchema } from "@/lib/quote.schema";
-import { submitQuote } from "@/lib/quote.functions";
 import { cn } from "@/lib/utils";
 
 const businessTypes = ["Delivery / Restaurante", "Salão / Barbearia", "Oficina / Borracharia", "Outro"];
@@ -17,7 +15,6 @@ const fieldClass =
   "h-12 rounded-xl border-glass-border bg-glass text-base placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-primary-glow";
 
 export function QuoteForm() {
-  const send = useServerFn(submitQuote);
   const [values, setValues] = useState({
     name: "",
     phone: "",
@@ -49,7 +46,14 @@ export function QuoteForm() {
     setStatus("sending");
     setServerError("");
     try {
-      await send({ data: parsed.data });
+      const response = await fetch(`${import.meta.env.BASE_URL}api/quote-requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      if (!response.ok) {
+        throw new Error("Quote request was rejected");
+      }
       setStatus("done");
     } catch {
       setStatus("error");

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: quotes
+    description: Quote request operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /quote-requests:
+    post:
+      operationId: submitQuoteRequest
+      tags: [quotes]
+      summary: Submit a quote request
+      description: Validates and stores a public quote request in Supabase.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequestInput"
+      responses:
+        "201":
+          description: Quote request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteRequestReceipt"
+        "400":
+          description: Invalid quote request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Quote request could not be stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,40 @@ components:
           type: string
       required:
         - status
+    QuoteRequestInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+        phone:
+          type: string
+          minLength: 10
+          maxLength: 30
+          pattern: '^(?:\D*\d){10,13}\D*$'
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        businessType:
+          type: string
+          maxLength: 60
+        message:
+          type: string
+          maxLength: 1000
+      required: [name, phone, email]
+    QuoteRequestReceipt:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required: [ok]
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
 

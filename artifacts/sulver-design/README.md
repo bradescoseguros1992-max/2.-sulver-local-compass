@@ -28,4 +28,4 @@ pnpm --filter @workspace/sulver-design run typecheck
 
 Configure as variáveis listadas em `.env.example` no ambiente do projeto. A `SUPABASE_SERVICE_ROLE_KEY` deve ficar somente nos Secrets do Replit; nunca a coloque no código do navegador.
 
-A migração para criar `quote_requests` está em `drizzle/migrations/0000_create_quote_requests.sql`. A aplicação não executa essa migração automaticamente.
+A API compartilhada recebe o formulário e grava os dados no Supabase usando a chave de serviço somente no servidor. A migração para criar `quote_requests` está em `drizzle/migrations/0000_create_quote_requests.sql`; aplique-a ao projeto Supabase antes de enviar pedidos, caso a tabela ainda não exista. A aplicação não executa essa migração automaticamente.

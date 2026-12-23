@@ -1,23 +1,26 @@
 import { Quote } from "lucide-react";
-import mariana from "@/assets/sulver-mariana.webp.asset.json";
-import rafael from "@/assets/sulver-rafael.webp.asset.json";
-import camila from "@/assets/sulver-camila.webp.asset.json";
+import camilaPortrait from "@/assets/testimonial-camila.webp";
+import marianaPortrait from "@/assets/testimonial-mariana.webp";
+import rafaelPortrait from "@/assets/testimonial-rafael.webp";
 import { Reveal } from "./Reveal";
 
 const examples = [
   {
+    id: "mariana",
     name: "Mariana Costa",
-    photo: mariana.url,
+    image: marianaPortrait,
     text: "A Sulver Design deixou o site com a cara do meu negócio. Ficou bonito, claro e fácil de acessar pelo celular!",
   },
   {
+    id: "rafael",
     name: "Rafael Martins",
-    photo: rafael.url,
+    image: rafaelPortrait,
     text: "Adorei a ideia de ter um app com a minha marca. A apresentação dos serviços ficou muito mais organizada e profissional.",
   },
   {
+    id: "camila",
     name: "Camila Rocha",
-    photo: camila.url,
+    image: camilaPortrait,
     text: "Atendimento atencioso e um visual que combina com a minha empresa. Fiquei muito satisfeita com o resultado da Sulver Design!",
   },
 ];
@@ -38,7 +41,13 @@ export function Testimonials() {
           {examples.map((example) => (
             <article key={example.name} className="flex flex-col rounded-xl border border-border bg-card p-6">
               <div className="flex items-center gap-3">
-                <img src={example.photo} alt={`Retrato fictício de ${example.name}`} width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-full object-cover" />
+                <img
+                  src={example.image}
+                  alt={`Retrato de ${example.name}`}
+                  decoding="async"
+                  data-testid={`image-testimonial-${example.id}`}
+                  className="size-14 shrink-0 rounded-full border border-primary-glow/30 object-cover"
+                />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h3 className="text-sm font-semibold">{example.name}</h3>

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
-import logoIcon from "@/assets/sulver-logo-icon.png.asset.json";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+
+const logoIcon = "/sulver-logo.svg";
 
 type Msg = { id: number; from: "agent" | "user"; text: string; time: string };
 
@@ -97,7 +98,7 @@ export function ChatWidget() {
           <div className="flex items-center gap-3 bg-chat px-4 py-3 text-chat-foreground">
             <div className="relative">
               <img
-                src={logoIcon.url}
+                src={logoIcon}
                 alt=""
                 width={40}
                 height={40}

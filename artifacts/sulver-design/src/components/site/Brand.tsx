@@ -1,10 +1,11 @@
-import logoIcon from "@/assets/sulver-logo-icon.png.asset.json";
 import { cn } from "@/lib/utils";
+
+const logoIcon = "/sulver-logo.svg";
 
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <img src={logoIcon.url} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+      <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
       <span className="font-display text-base font-bold sm:text-lg">
         SULVER <span className="text-gradient">DESIGN</span>
       </span>
@@ -21,7 +22,7 @@ export function HeroLogo() {
       <div className="absolute -inset-10 rounded-full bg-primary/25 blur-3xl" />
       <div className="glass-strong relative flex flex-col items-center gap-5 rounded-[2rem] px-8 py-10">
         <img
-          src={logoIcon.url}
+          src={logoIcon}
           alt="Logo Sulver Design — esfera de hexágonos"
           width={192}
           height={192}

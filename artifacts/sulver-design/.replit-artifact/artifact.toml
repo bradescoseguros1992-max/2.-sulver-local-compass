@@ -17,7 +17,7 @@ run = "pnpm --filter @workspace/sulver-design run dev"
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/sulver-design", "run", "build" ]
 serve = "static"
-publicDir = "artifacts/sulver-design/dist/public"
+publicDir = "artifacts/sulver-design/.output/public"
 
 [[services.production.rewrites]]
 from = "/*"
