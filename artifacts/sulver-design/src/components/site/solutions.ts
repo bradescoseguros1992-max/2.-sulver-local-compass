@@ -1,6 +1,7 @@
 import cardapio from "@/assets/app-cardapio.jpg";
 import agendamento from "@/assets/app-agendamento.jpg";
 import oficina from "@/assets/app-oficina.jpg";
+import websitePreview from "@/assets/website-card.svg";
 
 export type Solution = {
   slug: string;
@@ -10,7 +11,7 @@ export type Solution = {
   image: string;
   features: string[];
   audience: string;
-  segment: "alimentacao" | "beleza" | "automotivo";
+  segment: "alimentacao" | "beleza" | "automotivo" | "websites";
 };
 
 export const solutions: Solution[] = [
@@ -58,5 +59,20 @@ export const solutions: Solution[] = [
       "Histórico por veículo",
     ],
     audience: "Oficinas mecânicas, borracharias, lava-rápidos e auto centers",
+  },
+  {
+    slug: "criacao-de-websites",
+    segment: "websites",
+    title: "Criação de Websites",
+    tag: "Sites institucionais · Landing pages · Lojas virtuais",
+    description:
+      "Apresente sua empresa com um site profissional, rápido e preparado para transformar visitas em novos clientes.",
+    image: websitePreview,
+    features: [
+      "Três formatos de site para experimentar",
+      "Cores e seções personalizáveis na prévia",
+      "Experiência adaptada para celular e computador",
+    ],
+    audience: "Empresas e profissionais que precisam de presença digital",
   },
 ];

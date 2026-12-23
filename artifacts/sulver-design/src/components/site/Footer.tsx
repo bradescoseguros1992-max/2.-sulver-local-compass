@@ -49,7 +49,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto mt-12 flex max-w-6xl flex-col justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-        <p>© {new Date().getFullYear()} Sulver Design. Todos os direitos reservados.</p>
+        <p>© 2026 Sulver Design • CNPJ: 68.992.280/0001-03 • Todos os direitos reservados.</p>
         <p>Feito para aproximar negócios e pessoas.</p>
       </div>
     </footer>

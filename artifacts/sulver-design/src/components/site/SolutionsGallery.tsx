@@ -7,13 +7,14 @@ const filters = [
   { id: "alimentacao", label: "Alimentação" },
   { id: "beleza", label: "Beleza & Estética" },
   { id: "automotivo", label: "Automotivo & Serviços" },
+  { id: "websites", label: "Websites" },
 ];
 
 export function SolutionsGallery() {
   return (
     <Tabs defaultValue="todos" className="mt-9">
       <TabsList
-        aria-label="Filtrar aplicativos por segmento"
+        aria-label="Filtrar soluções por segmento"
         className="mb-7 grid h-auto w-full grid-cols-2 gap-1 rounded-lg border border-border bg-secondary/40 p-1.5 sm:mx-auto sm:flex sm:w-fit"
       >
         <>

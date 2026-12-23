@@ -10,7 +10,7 @@ export function SolutionCard({ solution }: { solution: Solution }) {
       <div className="relative aspect-[4/3] overflow-hidden border-b border-border">
         <img
           src={solution.image}
-          alt={`Exemplo de app: ${solution.title}`}
+          alt={`Exemplo de ${solution.segment === "websites" ? "site" : "app"}: ${solution.title}`}
           width={1024}
           height={768}
           loading="lazy"
@@ -35,7 +35,8 @@ export function SolutionCard({ solution }: { solution: Solution }) {
           <SolutionDemo solution={solution} />
           <Button asChild variant="conversion" className="h-11 gap-1 px-2 text-xs">
             <Link to="/orcamento">
-              Solicitar este App <ArrowUpRight className="size-3.5" />
+              Solicitar este {solution.segment === "websites" ? "site" : "App"}{" "}
+              <ArrowUpRight className="size-3.5" />
             </Link>
           </Button>
         </div>

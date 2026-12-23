@@ -10,8 +10,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Solution } from "./solutions";
+import { WebsiteDemoExperience } from "./WebsiteDemoExperience";
 
-function DemoExperience({ segment }: { segment: Solution["segment"] }) {
+function DemoExperience({ segment }: { segment: Exclude<Solution["segment"], "websites"> }) {
   const [quantity, setQuantity] = useState(1);
   const [time, setTime] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -168,6 +169,13 @@ function DemoExperience({ segment }: { segment: Solution["segment"] }) {
 }
 
 export function SolutionDemo({ solution }: { solution: Solution }) {
+  const experience =
+    solution.segment === "websites" ? (
+      <WebsiteDemoExperience />
+    ) : (
+      <DemoExperience segment={solution.segment} />
+    );
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -175,14 +183,14 @@ export function SolutionDemo({ solution }: { solution: Solution }) {
           Testar Demo
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-lg sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{solution.title}</DialogTitle>
           <DialogDescription>
             Demonstração interativa · dados fictícios, sem pedidos ou reservas reais.
           </DialogDescription>
         </DialogHeader>
-        <DemoExperience segment={solution.segment} />
+        {experience}
       </DialogContent>
     </Dialog>
   );
