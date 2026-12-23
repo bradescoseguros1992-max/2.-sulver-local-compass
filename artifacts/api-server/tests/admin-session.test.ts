@@ -163,4 +163,13 @@ describe("admin sessions", () => {
       error: "A configuração do acesso administrativo não foi concluída.",
     });
   });
+
+  it("explains the minimum password length without exposing the value", async () => {
+    process.env["SULVER_ADMIN_PASSWORD"] = "too-short";
+    const response = await fetch(`${baseUrl}/api/admin/session`);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: "A senha administrativa precisa ter pelo menos 14 caracteres.",
+    });
+  });
 });

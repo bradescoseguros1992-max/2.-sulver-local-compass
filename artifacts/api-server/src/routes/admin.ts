@@ -13,10 +13,11 @@ import {
 import {
   clearAdminSessionCookie,
   createAdminSession,
-  getAdminConfiguration,
+  getAdminConfigurationStatus,
   readAdminSession,
   safeStringEqual,
   setAdminSessionCookie,
+  type AdminConfiguration,
   type AdminSession,
 } from "../lib/admin-session";
 
@@ -26,19 +27,24 @@ function sendError(response: Response, status: number, error: string): void {
   response.status(status).json({ error });
 }
 
+function requireConfiguration(response: Response): AdminConfiguration | null {
+  const { configuration, issue } = getAdminConfigurationStatus();
+  if (configuration) return configuration;
+
+  const message =
+    issue === "short-password"
+      ? "A senha administrativa precisa ter pelo menos 14 caracteres."
+      : "A configuração do acesso administrativo não foi concluída.";
+  sendError(response, 503, message);
+  return null;
+}
+
 function requireAdmin(
   request: Request,
   response: Response,
 ): AdminSession | null {
-  const configuration = getAdminConfiguration();
-  if (!configuration) {
-    sendError(
-      response,
-      503,
-      "A configuração do acesso administrativo não foi concluída.",
-    );
-    return null;
-  }
+  const configuration = requireConfiguration(response);
+  if (!configuration) return null;
 
   const session = readAdminSession(request, configuration);
   if (!session) {
@@ -76,15 +82,8 @@ function requireCsrf(
 }
 
 router.get("/admin/session", (request, response): void => {
-  const configuration = getAdminConfiguration();
-  if (!configuration) {
-    sendError(
-      response,
-      503,
-      "A configuração do acesso administrativo não foi concluída.",
-    );
-    return;
-  }
+  const configuration = requireConfiguration(response);
+  if (!configuration) return;
 
   const session = readAdminSession(request, configuration);
   if (!session) {
@@ -100,15 +99,8 @@ router.get("/admin/session", (request, response): void => {
 });
 
 router.post("/admin/login", (request, response): void => {
-  const configuration = getAdminConfiguration();
-  if (!configuration) {
-    sendError(
-      response,
-      503,
-      "A configuração do acesso administrativo não foi concluída.",
-    );
-    return;
-  }
+  const configuration = requireConfiguration(response);
+  if (!configuration) return;
 
   const parsed = AdminLoginBody.safeParse(request.body);
   if (!parsed.success) {

@@ -17,22 +17,38 @@ export type AdminSession = {
   expiresAt: number;
 };
 
-export function getAdminConfiguration(): AdminConfiguration | null {
+export type AdminConfigurationIssue =
+  | "missing-email"
+  | "invalid-email"
+  | "missing-password"
+  | "short-password"
+  | "missing-session-secret";
+
+export function getAdminConfigurationStatus(): {
+  configuration: AdminConfiguration | null;
+  issue: AdminConfigurationIssue | null;
+} {
   const email = process.env["SULVER_ADMIN_EMAIL"]?.trim().toLowerCase();
   const password = process.env["SULVER_ADMIN_PASSWORD"];
   const sessionSecret = process.env["SESSION_SECRET"];
 
-  if (
-    !email ||
-    !password ||
-    password.length < 14 ||
-    !sessionSecret ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
-    return null;
-  }
+  if (!email) return { configuration: null, issue: "missing-email" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { configuration: null, issue: "invalid-email" };
+  if (!password) return { configuration: null, issue: "missing-password" };
+  if (password.length < 14)
+    return { configuration: null, issue: "short-password" };
+  if (!sessionSecret)
+    return { configuration: null, issue: "missing-session-secret" };
 
-  return { email, password, sessionSecret };
+  return {
+    configuration: { email, password, sessionSecret },
+    issue: null,
+  };
+}
+
+export function getAdminConfiguration(): AdminConfiguration | null {
+  return getAdminConfigurationStatus().configuration;
 }
 
 export function safeStringEqual(left: string, right: string): boolean {
