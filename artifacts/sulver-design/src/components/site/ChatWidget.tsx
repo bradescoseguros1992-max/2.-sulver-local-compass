@@ -7,6 +7,8 @@ const logoIcon = "/sulver-logo.svg";
 
 type Msg = { id: number; from: "agent" | "user"; text: string; time: string };
 
+const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
+
 const quickReplies = [
   "Quero um cardápio digital",
   "Agendamento para salão",
@@ -38,12 +40,47 @@ export function ChatWidget() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [conversationId, setConversationId] = useState("");
   const idRef = useRef(1);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open && msgs.length === 0) {
       setTyping(true);
+      if (phpApiEnabled) {
+        const controller = new AbortController();
+        fetch(`${import.meta.env.BASE_URL}api/chat/conversations`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+          signal: controller.signal,
+        })
+          .then(async (response) => {
+            if (!response.ok) throw new Error("Conversation could not be started");
+            return (await response.json()) as { conversationId: string; greeting: string };
+          })
+          .then((result) => {
+            setConversationId(result.conversationId);
+            setMsgs([{ id: idRef.current++, from: "agent", text: result.greeting, time: now() }]);
+          })
+          .catch(() => {
+            if (!controller.signal.aborted) {
+              setConversationId("");
+              setMsgs([
+                {
+                  id: idRef.current++,
+                  from: "agent",
+                  text: "Não consegui iniciar o atendimento agora. Tente novamente em instantes.",
+                  time: now(),
+                },
+              ]);
+            }
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) setTyping(false);
+          });
+        return () => controller.abort();
+      }
       const t = setTimeout(() => {
         setTyping(false);
         setMsgs([
@@ -66,10 +103,50 @@ export function ChatWidget() {
 
   function send(text: string) {
     const clean = text.trim().slice(0, 500);
-    if (!clean) return;
+    if (!clean || typing) return;
     setMsgs((m) => [...m, { id: idRef.current++, from: "user", text: clean, time: now() }]);
     setInput("");
     setTyping(true);
+    if (phpApiEnabled) {
+      if (!conversationId) {
+        setTyping(false);
+        setMsgs((m) => [
+          ...m,
+          {
+            id: idRef.current++,
+            from: "agent",
+            text: "Não consegui iniciar o atendimento. Feche e abra o chat para tentar novamente.",
+            time: now(),
+          },
+        ]);
+        return;
+      }
+      fetch(`${import.meta.env.BASE_URL}api/chat/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId, message: clean }),
+      })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Message could not be sent");
+          return (await response.json()) as { reply: string };
+        })
+        .then(({ reply }) => {
+          setMsgs((m) => [...m, { id: idRef.current++, from: "agent", text: reply, time: now() }]);
+        })
+        .catch(() => {
+          setMsgs((m) => [
+            ...m,
+            {
+              id: idRef.current++,
+              from: "agent",
+              text: "Não consegui responder agora. Tente novamente em instantes.",
+              time: now(),
+            },
+          ]);
+        })
+        .finally(() => setTyping(false));
+      return;
+    }
     setTimeout(
       () => {
         setTyping(false);
@@ -146,6 +223,16 @@ export function ChatWidget() {
                 </div>
               </div>
             ))}
+            {phpApiEnabled && !conversationId && !typing && msgs.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMsgs([])}
+                className="w-full rounded-full text-sm"
+              >
+                Tentar iniciar novamente
+              </Button>
+            )}
             {typing && (
               <div className="flex justify-start">
                 <div className="flex gap-1 rounded-2xl rounded-bl-md bg-chat-bubble-in px-4 py-3">
@@ -161,7 +248,7 @@ export function ChatWidget() {
             )}
           </div>
 
-          {msgs.length <= 1 && !typing && (
+          {msgs.length <= 1 && !typing && !phpApiEnabled && (
             <div className="flex gap-2 overflow-x-auto border-t border-border bg-background/60 px-3 py-2">
               {quickReplies.map((q) => (
                 <Button
@@ -186,6 +273,7 @@ export function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Digite uma mensagem"
               maxLength={500}
+              disabled={typing || (phpApiEnabled && !conversationId)}
               aria-label="Mensagem"
               className="h-11 flex-1 rounded-full border border-input bg-muted px-4 text-sm outline-none placeholder:text-muted-foreground focus:border-chat"
             />
@@ -194,7 +282,7 @@ export function ChatWidget() {
               size="icon"
               type="submit"
               aria-label="Enviar mensagem"
-              disabled={!input.trim()}
+              disabled={!input.trim() || typing || (phpApiEnabled && !conversationId)}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-chat text-chat-foreground transition-transform hover:scale-105 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
