@@ -9,32 +9,15 @@ API independente para o site estático da Sulver Design. O PHP usa PDO com MySQL
 - HTTPS ativo no domínio.
 - Apache com `mod_rewrite` e permissão para `SetEnv` no `.htaccess`.
 
-## Instalação no cPanel
+## Pacote para cPanel
 
-1. Crie um banco MySQL/MariaDB e um usuário no cPanel, e conceda ao usuário acesso ao banco.
-2. Importe `database/schema.sql` no banco pelo phpMyAdmin. Para uma instalação que já usa a API, importe também `database/migrations/001_admin_panel.sql`; nas instalações novas, essa migração não altera tabelas já criadas.
-3. Copie o conteúdo de `public/` para `public_html/api/` (ou para a pasta pública equivalente). O frontend deve acessar os endpoints por `/api`.
-4. Copie `src/` e `private/config.example.php` para uma pasta privada fora de `public_html`, por exemplo `/home/SEU_USUARIO/sulver-api/`. Renomeie a cópia para `config.php`.
-5. Edite `config.php` com os dados do banco, uma chave aleatória longa para `app_key`, a chave Gemini e o hash da senha administrativa. Use uma senha com pelo menos 12 caracteres e até 72 bytes. Gere o hash em um terminal privado com `php -r '$p = readline("Senha administrativa: "); echo password_hash($p, PASSWORD_DEFAULT), PHP_EOL;'` e cole somente o resultado em `admin_password_hash`. Não coloque a senha em scripts, no site ou no ZIP.
-6. No `.htaccess` de `public_html/api/`, antes das regras de reescrita, configure os caminhos privados. Substitua `SEU_USUARIO` pelo usuário cPanel:
+Para instalar o site e a API juntos, gere o pacote separado do build Replit:
 
-   ```apache
-   SetEnv SULVER_APP_PATH /home/SEU_USUARIO/sulver-api
-   SetEnv SULVER_CONFIG_PATH /home/SEU_USUARIO/sulver-api/config.php
-   ```
+```sh
+pnpm --filter @workspace/sulver-design run package:cpanel
+```
 
-   Se o provedor não permitir `SetEnv`, configure as mesmas variáveis pelo seletor de PHP ou peça ao provedor para disponibilizá-las ao PHP. A API falha de forma fechada se não conseguir ler a configuração privada.
-7. Gere o site estático com o modo PHP ativo. Remova as variáveis públicas do Supabase do ambiente do processo de build para que os valores da instalação Replit não entrem nos arquivos cPanel:
-
-   ```sh
-   env -u VITE_SUPABASE_URL \
-     -u VITE_SUPABASE_PUBLISHABLE_KEY \
-     -u VITE_SUPABASE_PROJECT_ID \
-     VITE_SULVER_API_MODE=php \
-     pnpm --filter @workspace/sulver-design run build
-   ```
-
-   Essa opção ativa o chat real e o registro de visitas/interações. Publique os arquivos estáticos pelo fluxo de hospedagem do site, mantendo `/api` apontado para a pasta da API PHP.
+O build usa um arquivo Vite independente, não carrega arquivos `.env` nem injeta variáveis Supabase/Replit e ativa as chamadas à API PHP. Siga `cpanel-package/INSTALL.md`; a instalação cria um banco MySQL/MariaDB separado. O restante deste README documenta os endpoints e as proteções da API.
 8. Teste `https://SEU_DOMINIO/api/healthz`. A resposta esperada é `{"status":"ok"}`.
 
 Não envie `private/config.example.php` editado, `config.php` ou qualquer chave ao navegador, ao controle de versão ou ao ZIP público do site. Guarde uma cópia segura da configuração fora da pasta pública.

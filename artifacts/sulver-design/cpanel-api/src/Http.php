@@ -76,9 +76,15 @@ final class Http
     public static function route(): string
     {
         $uri = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
-        $scriptDirectory = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
+        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
+        $scriptDirectory = rtrim(dirname($scriptName), '/');
         if ($scriptDirectory !== '' && str_starts_with($uri, $scriptDirectory)) {
             $uri = substr($uri, strlen($scriptDirectory));
+        } elseif (
+            basename($scriptName) === 'api.php' &&
+            ($uri === '/api' || str_starts_with($uri, '/api/'))
+        ) {
+            $uri = substr($uri, 4);
         }
         return '/' . trim($uri, '/');
     }

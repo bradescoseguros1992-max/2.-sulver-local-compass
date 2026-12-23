@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "QTLwnr34FIunqlqnGv5A5"
+uri = "file://sulverdesign-cpanel.zip"
+type = "unspecified"
+title = "Pacote Sulver Design para cPanel"
+description = "ZIP de instalação com frontend estático, API PHP/MySQL, schema SQL, .htaccess e guia. As chaves e a configuração real do banco não estão incluídas."
+logical_id = "a6732713-1d22-49ff-a227-08c2cd9f14ca"
+content_hash = "sha256:24b7f57f813c6257ae5ebd7e4c40a94a9a99b0fa1b9e6b3466762d3c7f04e3d5"
+size = 569751
+mtime_ms = 1798004798787
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:7fd6dd7f-9cd1-41dd-8960-1d0dd42c98a8/a6732713-1d22-49ff-a227-08c2cd9f14ca/38a9c9c4-9d5f-4afe-b511-e306da856080"
+storage_version_token = "1798004867538544"
+content_type = "application/octet-stream"

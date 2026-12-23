@@ -1,0 +1,26 @@
+Options -Indexes
+DirectoryIndex index.html
+
+# Configure these paths after moving private/sulver-api outside public_html.
+SetEnv SULVER_APP_PATH /home/SEU_USUARIO/sulver-api
+SetEnv SULVER_CONFIG_PATH /home/SEU_USUARIO/sulver-api/config.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Send API routes to PHP before the static SPA fallback.
+  RewriteRule ^api(?:/.*)?$ api.php [QSA,L]
+
+  # Keep existing assets, PHP files, and directories intact.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # TanStack Router handles frontend routes in the browser.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<FilesMatch "^(?:\.|.*\.(?:env|ini|log|sql|bak|dist|example))$">
+  Require all denied
+</FilesMatch>

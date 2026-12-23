@@ -8,6 +8,7 @@ require_once __DIR__ . '/../src/Api.php';
 
 use Sulver\AdminAuth;
 use Sulver\Api;
+use Sulver\Http;
 
 final class AdminTestPdo extends PDO
 {
@@ -143,6 +144,16 @@ if (($argv[1] ?? '') === '--worker') {
         exit(0);
     }
     exit(1);
+}
+
+$_SERVER['REQUEST_URI'] = '/api/healthz';
+$_SERVER['SCRIPT_NAME'] = '/api.php';
+if (Http::route() !== '/healthz') {
+    throw new RuntimeException('The root api.php rewrite did not preserve the API route');
+}
+$_SERVER['REQUEST_URI'] = '/api.php';
+if (Http::route() !== '/api.php') {
+    throw new RuntimeException('Direct api.php requests were not preserved');
 }
 
 $session = runCase('session', '/admin/session', 'GET');
