@@ -354,7 +354,8 @@ components:
         openContacts:
           type: integer
           minimum: 0
-      required: [visits30d, interactions30d, conversations, quoteRequests, openContacts]
+      required:
+        [visits30d, interactions30d, conversations, quoteRequests, openContacts]
     AdminContact:
       type: object
       properties:
@@ -380,7 +381,8 @@ components:
         respondedAt:
           type: [string, "null"]
           format: date-time
-      required: [id, name, phone, email, businessType, message, createdAt, respondedAt]
+      required:
+        [id, name, phone, email, businessType, message, createdAt, respondedAt]
     AdminContacts:
       type: object
       properties:
@@ -460,4 +462,3 @@ components:
       type: apiKey
       in: cookie
       name: sulver_admin
-

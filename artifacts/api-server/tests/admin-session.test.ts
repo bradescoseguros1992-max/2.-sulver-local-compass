@@ -1,6 +1,14 @@
 import type { Request } from "express";
 import express from "express";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import adminRouter from "../src/routes/admin";
 import {
   createAdminSession,
@@ -19,13 +27,14 @@ let server: ReturnType<typeof app.listen>;
 let baseUrl = "";
 
 app.use(express.json());
-app.use(adminRouter);
+app.use("/api", adminRouter);
 
 beforeAll(async () => {
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => {
       const address = server.address();
-      if (!address || typeof address === "string") throw new Error("Test server did not start");
+      if (!address || typeof address === "string")
+        throw new Error("Test server did not start");
       baseUrl = `http://127.0.0.1:${address.port}`;
       resolve();
     });
@@ -45,11 +54,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  if (originalEnvironment.email === undefined) delete process.env["SULVER_ADMIN_EMAIL"];
+  if (originalEnvironment.email === undefined)
+    delete process.env["SULVER_ADMIN_EMAIL"];
   else process.env["SULVER_ADMIN_EMAIL"] = originalEnvironment.email;
-  if (originalEnvironment.password === undefined) delete process.env["SULVER_ADMIN_PASSWORD"];
+  if (originalEnvironment.password === undefined)
+    delete process.env["SULVER_ADMIN_PASSWORD"];
   else process.env["SULVER_ADMIN_PASSWORD"] = originalEnvironment.password;
-  if (originalEnvironment.sessionSecret === undefined) delete process.env["SESSION_SECRET"];
+  if (originalEnvironment.sessionSecret === undefined)
+    delete process.env["SESSION_SECRET"];
   else process.env["SESSION_SECRET"] = originalEnvironment.sessionSecret;
 });
 
@@ -80,7 +92,10 @@ describe("admin sessions", () => {
     expect(configuration).not.toBeNull();
     if (!configuration) throw new Error("Test configuration was not created");
 
-    const { token } = createAdminSession(configuration.email, configuration.sessionSecret);
+    const { token } = createAdminSession(
+      configuration.email,
+      configuration.sessionSecret,
+    );
     const tamperedToken = `${token.slice(0, -1)}${token.endsWith("a") ? "b" : "a"}`;
     const request = {
       headers: { cookie: `sulver_admin=${tamperedToken}` },
@@ -92,10 +107,10 @@ describe("admin sessions", () => {
   });
 
   it("serves the login routes instead of returning 404", async () => {
-    const sessionResponse = await fetch(`${baseUrl}/admin/session`);
+    const sessionResponse = await fetch(`${baseUrl}/api/admin/session`);
     expect(sessionResponse.status).toBe(401);
 
-    const loginResponse = await fetch(`${baseUrl}/admin/login`, {
+    const loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -111,7 +126,7 @@ describe("admin sessions", () => {
     const cookie = loginResponse.headers.get("set-cookie")?.split(";")[0];
     expect(cookie).toBeTruthy();
 
-    const authenticatedSession = await fetch(`${baseUrl}/admin/session`, {
+    const authenticatedSession = await fetch(`${baseUrl}/api/admin/session`, {
       headers: { cookie: cookie ?? "" },
     });
     expect(authenticatedSession.status).toBe(200);
@@ -120,14 +135,14 @@ describe("admin sessions", () => {
       csrfToken: login.csrfToken,
     });
 
-    const deniedLogout = await fetch(`${baseUrl}/admin/logout`, {
+    const deniedLogout = await fetch(`${baseUrl}/api/admin/logout`, {
       method: "POST",
       headers: { cookie: cookie ?? "", "content-type": "application/json" },
       body: "{}",
     });
     expect(deniedLogout.status).toBe(403);
 
-    const logout = await fetch(`${baseUrl}/admin/logout`, {
+    const logout = await fetch(`${baseUrl}/api/admin/logout`, {
       method: "POST",
       headers: {
         cookie: cookie ?? "",
@@ -142,7 +157,7 @@ describe("admin sessions", () => {
 
   it("returns a clear setup response when credentials are missing", async () => {
     process.env["SULVER_ADMIN_PASSWORD"] = "";
-    const response = await fetch(`${baseUrl}/admin/session`);
+    const response = await fetch(`${baseUrl}/api/admin/session`);
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({
       error: "A configuração do acesso administrativo não foi concluída.",

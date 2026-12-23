@@ -26,7 +26,10 @@ function sendError(response: Response, status: number, error: string): void {
   response.status(status).json({ error });
 }
 
-function requireAdmin(request: Request, response: Response): AdminSession | null {
+function requireAdmin(
+  request: Request,
+  response: Response,
+): AdminSession | null {
   const configuration = getAdminConfiguration();
   if (!configuration) {
     sendError(
@@ -55,7 +58,11 @@ function getSupabaseAdmin() {
   });
 }
 
-function requireCsrf(request: Request, response: Response, session: AdminSession): boolean {
+function requireCsrf(
+  request: Request,
+  response: Response,
+  session: AdminSession,
+): boolean {
   const token = request.get("x-csrf-token") ?? "";
   if (!token || !safeStringEqual(token, session.csrfToken)) {
     sendError(
@@ -84,7 +91,12 @@ router.get("/admin/session", (request, response): void => {
     sendError(response, 401, "Autenticação necessária.");
     return;
   }
-  response.json(GetAdminSessionResponse.parse({ authenticated: true, csrfToken: session.csrfToken }));
+  response.json(
+    GetAdminSessionResponse.parse({
+      authenticated: true,
+      csrfToken: session.csrfToken,
+    }),
+  );
 });
 
 router.post("/admin/login", (request, response): void => {
@@ -105,7 +117,10 @@ router.post("/admin/login", (request, response): void => {
   }
 
   if (
-    !safeStringEqual(parsed.data.email.trim().toLowerCase(), configuration.email) ||
+    !safeStringEqual(
+      parsed.data.email.trim().toLowerCase(),
+      configuration.email,
+    ) ||
     !safeStringEqual(parsed.data.password, configuration.password)
   ) {
     sendError(response, 401, "E-mail ou senha incorretos.");
@@ -117,7 +132,12 @@ router.post("/admin/login", (request, response): void => {
     configuration.sessionSecret,
   );
   setAdminSessionCookie(response, token);
-  response.json(AdminLoginResponse.parse({ authenticated: true, csrfToken: session.csrfToken }));
+  response.json(
+    AdminLoginResponse.parse({
+      authenticated: true,
+      csrfToken: session.csrfToken,
+    }),
+  );
 });
 
 router.post("/admin/logout", (request, response): void => {
@@ -139,7 +159,10 @@ router.get("/admin/dashboard", async (request, response): Promise<void> => {
     .from("quote_requests")
     .select("id", { count: "exact", head: true });
   if (error) {
-    request.log.error({ err: error }, "Failed to load admin quote request count");
+    request.log.error(
+      { err: error },
+      "Failed to load admin quote request count",
+    );
     sendError(response, 500, "Não foi possível carregar os pedidos agora.");
     return;
   }

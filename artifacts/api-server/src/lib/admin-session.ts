@@ -47,7 +47,9 @@ export function createAdminSessionToken(
   sessionSecret: string,
 ): string {
   const payload = Buffer.from(JSON.stringify(session)).toString("base64url");
-  const signature = createHmac("sha256", sessionSecret).update(payload).digest("base64url");
+  const signature = createHmac("sha256", sessionSecret)
+    .update(payload)
+    .digest("base64url");
   return `${payload}.${signature}`;
 }
 
@@ -86,7 +88,9 @@ export function readAdminSession(
   if (!safeStringEqual(signature, expectedSignature)) return null;
 
   try {
-    const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<AdminSession>;
+    const session = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as Partial<AdminSession>;
     if (
       typeof session.email !== "string" ||
       !safeStringEqual(session.email, configuration.email) ||
