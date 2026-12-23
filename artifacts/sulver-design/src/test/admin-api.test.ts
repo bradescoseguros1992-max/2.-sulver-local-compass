@@ -13,14 +13,14 @@ afterEach(() => {
 });
 
 describe("admin API client", () => {
-  it("uses same-origin requests for session checks and password login", async () => {
+  it("uses same-origin requests for session checks and email/password login", async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ authenticated: true, csrfToken: "csrf-value" }),
     });
 
     await getAdminSession();
-    await loginAdmin("a-long-private-password");
+    await loginAdmin("admin@example.test", "a-long-private-password");
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
@@ -33,7 +33,10 @@ describe("admin API client", () => {
       expect.objectContaining({
         method: "POST",
         credentials: "same-origin",
-        body: JSON.stringify({ password: "a-long-private-password" }),
+        body: JSON.stringify({
+          email: "admin@example.test",
+          password: "a-long-private-password",
+        }),
       }),
     );
   });

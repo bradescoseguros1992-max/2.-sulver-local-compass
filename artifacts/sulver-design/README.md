@@ -30,6 +30,8 @@ Configure as variáveis listadas em `.env.example` no ambiente do projeto. A `SU
 
 A API compartilhada recebe o formulário e grava os dados no Supabase usando a chave de serviço somente no servidor. A migração para criar `quote_requests` está em `drizzle/migrations/0000_create_quote_requests.sql`; aplique-a ao projeto Supabase antes de enviar pedidos, caso a tabela ainda não exista. A aplicação não executa essa migração automaticamente.
 
+O painel Replit usa `SULVER_ADMIN_EMAIL` como variável de ambiente e `SULVER_ADMIN_PASSWORD` como Secret (mínimo de 14 caracteres). A sessão usa `SESSION_SECRET`. O painel Replit lista pedidos de orçamento; conversas do chat só são persistidas no modo cPanel.
+
 ## Pacote para cPanel
 
 Gere `sulverdesign-cpanel.zip` na raiz do projeto com:

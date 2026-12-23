@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminPanel } from "@/components/admin/AdminPanel";
 
@@ -85,6 +85,9 @@ describe("private admin panel", () => {
     await screen.findByRole("heading", { name: "Bom ter você de volta." });
     expect(screen.queryByText("Contato de teste")).not.toBeInTheDocument();
 
+    fireEvent.change(screen.getByTestId("input-admin-email"), {
+      target: { value: "admin@example.test" },
+    });
     fireEvent.change(screen.getByTestId("input-admin-password"), {
       target: { value: "a-long-private-password" },
     });
@@ -100,8 +103,9 @@ describe("private admin panel", () => {
       "href",
       "https://wa.me/5547999990000",
     );
-    fireEvent.click(within(contactRow).getByTestId("button-mark-contact-responded-17"));
-    await waitFor(() => expect(within(contactRow).getByText("Respondido")).toBeInTheDocument());
+    expect(
+      within(contactRow).queryByTestId("button-mark-contact-responded-17"),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("tab-admin-conversations"));
     fireEvent.click(screen.getByTestId(`button-select-conversation-${conversationId}`));

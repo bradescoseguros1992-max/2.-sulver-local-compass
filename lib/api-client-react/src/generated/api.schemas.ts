@@ -33,6 +33,95 @@ export interface QuoteRequestReceipt {
   ok: boolean;
 }
 
+export interface AdminLoginInput {
+  /** @maxLength 254 */
+  email: string;
+  /**
+     * @minLength 14
+     * @maxLength 1024
+     */
+  password: string;
+}
+
+export interface AdminSession {
+  authenticated: true;
+  csrfToken: string;
+}
+
+export const AdminLogoutReceiptValue = {
+  ok: true,
+} as const;
+export type AdminLogoutReceipt = typeof AdminLogoutReceiptValue;
+
+export interface AdminDashboardSummary {
+  /** @minimum 0 */
+  visits30d: number;
+  /** @minimum 0 */
+  interactions30d: number;
+  /** @minimum 0 */
+  conversations: number;
+  /** @minimum 0 */
+  quoteRequests: number;
+  /** @minimum 0 */
+  openContacts: number;
+}
+
+export interface AdminContact {
+  id: string | number;
+  name: string;
+  phone: string;
+  email: string;
+  /** @nullable */
+  businessType: string | null;
+  /** @nullable */
+  message: string | null;
+  createdAt: string;
+  /** @nullable */
+  respondedAt: string | null;
+}
+
+export interface AdminContacts {
+  contacts: AdminContact[];
+}
+
+export interface AdminConversationSummary {
+  id: string;
+  createdAt: string;
+  lastMessageAt: string;
+  lastMessage: string;
+  /** @minimum 0 */
+  messageCount: number;
+}
+
+export interface AdminConversations {
+  conversations: AdminConversationSummary[];
+}
+
+export type AdminConversationMessageRole = typeof AdminConversationMessageRole[keyof typeof AdminConversationMessageRole];
+
+
+export const AdminConversationMessageRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface AdminConversationMessage {
+  id: number;
+  role: AdminConversationMessageRole;
+  content: string;
+  createdAt: string;
+}
+
+export interface AdminConversation {
+  id: string;
+  createdAt: string;
+  messages: AdminConversationMessage[];
+}
+
+export interface AdminConversationDetail {
+  conversation: AdminConversation;
+}
+
 export interface ErrorResponse {
   error: string;
 }

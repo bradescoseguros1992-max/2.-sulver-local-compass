@@ -12,7 +12,7 @@ export type DashboardSummary = {
 };
 
 export type AdminContact = {
-  id: number;
+  id: string | number;
   name: string;
   phone: string;
   email: string;
@@ -79,10 +79,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getAdminSession = () => request<AdminSession>("session");
 
-export const loginAdmin = (password: string) =>
+const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
+
+export const loginAdmin = (email: string, password: string) =>
   request<AdminSession>("login", {
     method: "POST",
-    body: JSON.stringify({ password }),
+    body: JSON.stringify(phpApiEnabled ? { password } : { email, password }),
   });
 
 export const logoutAdmin = (csrfToken: string) =>
@@ -95,8 +97,8 @@ export const getDashboardSummary = () => request<DashboardSummary>("dashboard");
 
 export const getAdminContacts = () => request<{ contacts: AdminContact[] }>("contacts");
 
-export const markContactResponded = (id: number, csrfToken: string) =>
-  request<{ contact: AdminContact }>(`contacts/${id}/responded`, {
+export const markContactResponded = (id: string | number, csrfToken: string) =>
+  request<{ contact: AdminContact }>(`contacts/${encodeURIComponent(String(id))}/responded`, {
     method: "POST",
     body: JSON.stringify({}),
     headers: { "X-CSRF-Token": csrfToken },

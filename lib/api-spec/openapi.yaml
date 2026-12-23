@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: quotes
     description: Quote request operations
+  - name: admin
+    description: Private Sulver administration
 paths:
   /healthz:
     get:
@@ -57,6 +59,215 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /admin/session:
+    get:
+      operationId: getAdminSession
+      tags: [admin]
+      summary: Check the administrator session
+      responses:
+        "200":
+          description: Active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Administrator access is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Sign in to the administrator panel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Administrator session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "400":
+          description: Invalid login input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Administrator access is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: End the administrator session
+      security:
+        - AdminCookie: []
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Administrator session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLogoutReceipt"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: CSRF token is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Read administrator dashboard totals
+      security:
+        - AdminCookie: []
+      responses:
+        "200":
+          description: Dashboard totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboardSummary"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Dashboard data could not be read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Supabase is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/contacts:
+    get:
+      operationId: getAdminContacts
+      tags: [admin]
+      summary: List recent quote requests
+      security:
+        - AdminCookie: []
+      responses:
+        "200":
+          description: Recent quote requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminContacts"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Quote requests could not be read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Supabase is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/conversations:
+    get:
+      operationId: getAdminConversations
+      tags: [admin]
+      summary: List stored chat conversations
+      security:
+        - AdminCookie: []
+      responses:
+        "200":
+          description: Stored chat conversations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminConversations"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/conversations/{id}:
+    get:
+      operationId: getAdminConversation
+      tags: [admin]
+      summary: Read a stored chat conversation
+      security:
+        - AdminCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Stored conversation and messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminConversationDetail"
+        "401":
+          description: No active administrator session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -96,10 +307,157 @@ components:
         ok:
           type: boolean
       required: [ok]
+    AdminLoginInput:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 14
+          maxLength: 1024
+      required: [email, password]
+    AdminSession:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+          const: true
+        csrfToken:
+          type: string
+      required: [authenticated, csrfToken]
+    AdminLogoutReceipt:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          const: true
+      required: [ok]
+    AdminDashboardSummary:
+      type: object
+      properties:
+        visits30d:
+          type: integer
+          minimum: 0
+        interactions30d:
+          type: integer
+          minimum: 0
+        conversations:
+          type: integer
+          minimum: 0
+        quoteRequests:
+          type: integer
+          minimum: 0
+        openContacts:
+          type: integer
+          minimum: 0
+      required: [visits30d, interactions30d, conversations, quoteRequests, openContacts]
+    AdminContact:
+      type: object
+      properties:
+        id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        businessType:
+          type: [string, "null"]
+        message:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: [string, "null"]
+          format: date-time
+      required: [id, name, phone, email, businessType, message, createdAt, respondedAt]
+    AdminContacts:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminContact"
+      required: [contacts]
+    AdminConversationSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        lastMessageAt:
+          type: string
+          format: date-time
+        lastMessage:
+          type: string
+        messageCount:
+          type: integer
+          minimum: 0
+      required: [id, createdAt, lastMessageAt, lastMessage, messageCount]
+    AdminConversations:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminConversationSummary"
+      required: [conversations]
+    AdminConversationMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, role, content, createdAt]
+    AdminConversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminConversationMessage"
+      required: [id, createdAt, messages]
+    AdminConversationDetail:
+      type: object
+      properties:
+        conversation:
+          $ref: "#/components/schemas/AdminConversation"
+      required: [conversation]
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
       required: [error]
+  securitySchemes:
+    AdminCookie:
+      type: apiKey
+      in: cookie
+      name: sulver_admin
 

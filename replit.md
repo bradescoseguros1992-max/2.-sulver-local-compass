@@ -10,6 +10,7 @@ Site da Sulver Design com páginas para apresentar soluções digitais a negóci
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- Admin preview: `SULVER_ADMIN_EMAIL` as a shared environment variable and `SULVER_ADMIN_PASSWORD` as a Replit Secret (minimum 14 characters); `SESSION_SECRET` signs the short-lived admin session.
 
 ## Stack
 
@@ -32,6 +33,7 @@ Site da Sulver Design com páginas para apresentar soluções digitais a negóci
 
 - Quote requests go through the shared API server so the Supabase service-role key stays server-side.
 - The provided SQL migration is stored with the website; it must be applied to Supabase separately.
+- The Replit admin API lives in the shared API server and reads quote requests from Supabase. The Replit chat remains simulated and is not persisted; cPanel uses its separate PHP/MySQL admin API.
 
 ## Product
 

@@ -76,18 +76,21 @@ function LoginScreen({
   onLogin,
   busy,
   error,
+  requiresEmail,
 }: {
-  onLogin: (password: string) => Promise<void>;
+  onLogin: (email: string, password: string) => Promise<void>;
   busy: boolean;
   error: string;
+  requiresEmail: boolean;
 }) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!password.trim() || busy) return;
-    await onLogin(password);
+    if ((requiresEmail && !email.trim()) || !password.trim() || busy) return;
+    await onLogin(email.trim(), password);
   }
 
   return (
@@ -112,14 +115,22 @@ function LoginScreen({
             Entre para acompanhar novos contatos e conversas de suporte.
           </p>
           <form onSubmit={submit} className="mt-8 space-y-5">
-            <input
-              type="text"
-              name="username"
-              autoComplete="username"
-              aria-hidden="true"
-              tabIndex={-1}
-              className="sr-only"
-            />
+            {requiresEmail && (
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium">E-mail</span>
+                <input
+                  data-testid="input-admin-email"
+                  type="email"
+                  name="username"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="seu@email.com"
+                  className="h-12 w-full rounded-lg border border-input bg-background/70 px-4 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-primary/70 focus:ring-2 focus:ring-primary/15"
+                  required
+                />
+              </label>
+            )}
             <label className="block">
               <span className="mb-2 block text-sm font-medium">Senha de acesso</span>
               <span className="flex h-12 items-center rounded-lg border border-input bg-background/70 pr-2 focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/15">
@@ -129,7 +140,8 @@ function LoginScreen({
                   type={visible ? "text" : "password"}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Digite sua senha"
+                  placeholder={requiresEmail ? "Mínimo de 14 caracteres" : "Digite sua senha"}
+                  minLength={requiresEmail ? 14 : undefined}
                   className="h-full min-w-0 flex-1 bg-transparent px-4 text-sm outline-none placeholder:text-muted-foreground/70"
                   required
                 />
@@ -157,7 +169,7 @@ function LoginScreen({
               data-testid="button-admin-login"
               type="submit"
               className="h-12 w-full"
-              disabled={busy || !password.trim()}
+              disabled={busy || !password.trim() || (requiresEmail && !email.trim())}
             >
               {busy ? "Verificando acesso…" : "Entrar no painel"}
               {!busy && <ChevronRight className="ml-auto" />}
@@ -272,6 +284,8 @@ function PanelError({ message, retry }: { message: string; retry: () => void }) 
 }
 
 export function AdminPanel() {
+  const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
+  const requiresEmail = !phpApiEnabled;
   const [session, setSession] = useState<AdminSession | null>(null);
   const [sessionState, setSessionState] = useState<LoadState>("loading");
   const [sessionError, setSessionError] = useState("");
@@ -288,7 +302,7 @@ export function AdminPanel() {
   const [detailState, setDetailState] = useState<LoadState>("ready");
   const [detailAttempt, setDetailAttempt] = useState(0);
   const [dataError, setDataError] = useState("");
-  const [respondingId, setRespondingId] = useState<number | null>(null);
+  const [respondingId, setRespondingId] = useState<string | number | null>(null);
   const [actionError, setActionError] = useState("");
 
   const loadData = useCallback(async () => {
@@ -372,12 +386,12 @@ export function AdminPanel() {
     [contacts],
   );
 
-  async function handleLogin(password: string) {
+  async function handleLogin(email: string, password: string) {
     setLoginBusy(true);
     setLoginError("");
     setSessionError("");
     try {
-      const nextSession = await loginAdmin(password);
+      const nextSession = await loginAdmin(email, password);
       setSession(nextSession);
     } catch (error) {
       setLoginError(
@@ -413,7 +427,7 @@ export function AdminPanel() {
     }
   }
 
-  async function handleRespond(contactId: number) {
+  async function handleRespond(contactId: string | number) {
     if (!session || respondingId !== null) return;
     setRespondingId(contactId);
     setActionError("");
@@ -434,7 +448,12 @@ export function AdminPanel() {
   if (sessionState === "loading") return <LoadingPanel />;
   if (!session) {
     return (
-      <LoginScreen onLogin={handleLogin} busy={loginBusy} error={loginError || sessionError} />
+      <LoginScreen
+        onLogin={handleLogin}
+        busy={loginBusy}
+        error={loginError || sessionError}
+        requiresEmail={requiresEmail}
+      />
     );
   }
 
@@ -636,7 +655,7 @@ export function AdminPanel() {
                             >
                               <MessageCircle className="size-3.5" /> WhatsApp
                             </a>
-                            {!contact.respondedAt && (
+                            {phpApiEnabled && !contact.respondedAt && (
                               <Button
                                 data-testid={`button-mark-contact-responded-${contact.id}`}
                                 size="sm"

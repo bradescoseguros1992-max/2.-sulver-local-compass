@@ -50,3 +50,125 @@ export const SubmitQuoteRequestResponse = zod.object({
 })
 
 
+/**
+ * @summary Check the administrator session
+ */
+export const GetAdminSessionResponse = zod.object({
+  "authenticated": zod.literal(true),
+  "csrfToken": zod.string()
+})
+
+
+/**
+ * @summary Sign in to the administrator panel
+ */
+export const adminLoginBodyEmailMax = 254;
+
+export const adminLoginBodyPasswordMin = 14;
+export const adminLoginBodyPasswordMax = 1024;
+
+
+
+export const AdminLoginBody = zod.object({
+  "email": zod.email().max(adminLoginBodyEmailMax),
+  "password": zod.string().min(adminLoginBodyPasswordMin).max(adminLoginBodyPasswordMax)
+})
+
+export const AdminLoginResponse = zod.object({
+  "authenticated": zod.literal(true),
+  "csrfToken": zod.string()
+})
+
+
+/**
+ * @summary End the administrator session
+ */
+export const AdminLogoutHeader = zod.object({
+  "X-CSRF-Token": zod.string()
+})
+
+export const AdminLogoutResponse = zod.object({
+  "ok": zod.literal(true)
+})
+
+
+/**
+ * @summary Read administrator dashboard totals
+ */
+export const getAdminDashboardResponseVisits30dMin = 0;
+
+export const getAdminDashboardResponseInteractions30dMin = 0;
+
+export const getAdminDashboardResponseConversationsMin = 0;
+
+export const getAdminDashboardResponseQuoteRequestsMin = 0;
+
+export const getAdminDashboardResponseOpenContactsMin = 0;
+
+
+
+export const GetAdminDashboardResponse = zod.object({
+  "visits30d": zod.int().min(getAdminDashboardResponseVisits30dMin),
+  "interactions30d": zod.int().min(getAdminDashboardResponseInteractions30dMin),
+  "conversations": zod.int().min(getAdminDashboardResponseConversationsMin),
+  "quoteRequests": zod.int().min(getAdminDashboardResponseQuoteRequestsMin),
+  "openContacts": zod.int().min(getAdminDashboardResponseOpenContactsMin)
+})
+
+
+/**
+ * @summary List recent quote requests
+ */
+export const GetAdminContactsResponse = zod.object({
+  "contacts": zod.array(zod.object({
+  "id": zod.union([zod.uuid(),zod.int()]),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.email(),
+  "businessType": zod.string().nullable(),
+  "message": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "respondedAt": zod.coerce.date().nullable()
+}))
+})
+
+
+/**
+ * @summary List stored chat conversations
+ */
+export const getAdminConversationsResponseConversationsItemMessageCountMin = 0;
+
+
+
+export const GetAdminConversationsResponse = zod.object({
+  "conversations": zod.array(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "lastMessageAt": zod.coerce.date(),
+  "lastMessage": zod.string(),
+  "messageCount": zod.int().min(getAdminConversationsResponseConversationsItemMessageCountMin)
+}))
+})
+
+
+/**
+ * @summary Read a stored chat conversation
+ */
+export const GetAdminConversationParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetAdminConversationResponse = zod.object({
+  "conversation": zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+})
+
+
