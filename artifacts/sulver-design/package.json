@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:cloudflare": "VITE_SULVER_API_MODE=cloudflare vite build --config vite.cloudflare.config.ts",
     "build:cpanel": "VITE_SULVER_API_MODE=php vite build --config vite.cpanel.config.ts",
     "package:cpanel": "pnpm run build:cpanel && node scripts/package-cpanel.mjs",
     "build:dev": "vite build --mode development",

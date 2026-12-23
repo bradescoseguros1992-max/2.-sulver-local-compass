@@ -3,6 +3,8 @@
 # compiled output
 dist
 /sulverdesign-cpanel.zip
+/sulver-cloudflare-pages.zip
+/.dev.vars
 /generated-artifacts/
 tmp
 out-tsc

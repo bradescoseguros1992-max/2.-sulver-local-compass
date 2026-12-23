@@ -11,6 +11,7 @@ Site da Sulver Design com páginas para apresentar soluções digitais a negóci
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - Admin preview: `SULVER_ADMIN_EMAIL` as a shared environment variable and `SULVER_ADMIN_PASSWORD` as a Replit Secret (minimum 14 characters); `SESSION_SECRET` signs the short-lived admin session.
+- Cloudflare Pages: configure `ADMIN_PASSWORD`, `GEMINI_API_KEY`, and the `SULVER_KV` binding in Cloudflare; see `CLOUDFLARE_DEPLOY.md`.
 
 ## Stack
 
@@ -25,6 +26,8 @@ Site da Sulver Design com páginas para apresentar soluções digitais a negóci
 
 - `artifacts/sulver-design/` — Sulver Design website and Supabase quote form
 - `artifacts/api-server/` — shared API, including `POST /api/quote-requests`
+- `functions/` and `cloudflare/` — Cloudflare Pages API and KV-backed persistence
+- `wrangler.toml` — Pages output and `SULVER_KV` binding
 - `lib/api-spec/openapi.yaml` — API contract source of truth
 - `artifacts/sulver-design/drizzle/migrations/` — quote request table migration
 - `artifacts/mockup-sandbox/` — reusable UI preview canvas
@@ -34,6 +37,7 @@ Site da Sulver Design com páginas para apresentar soluções digitais a negóci
 - Quote requests go through the shared API server so the Supabase service-role key stays server-side.
 - The provided SQL migration is stored with the website; it must be applied to Supabase separately.
 - The Replit admin API lives in the shared API server and reads quote requests from Supabase. The Replit chat remains simulated and is not persisted; cPanel uses its separate PHP/MySQL admin API.
+- The Cloudflare static build uses `VITE_SULVER_API_MODE=cloudflare`; its Pages Functions store quotes, chats, and aggregate analytics in KV. Do not add visitor IPs or stable visitor identifiers to analytics.
 
 ## Product
 

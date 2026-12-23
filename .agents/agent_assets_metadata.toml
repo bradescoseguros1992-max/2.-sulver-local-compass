@@ -14,3 +14,17 @@ mtime_ms = 1798004798787
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:7fd6dd7f-9cd1-41dd-8960-1d0dd42c98a8/a6732713-1d22-49ff-a227-08c2cd9f14ca/38a9c9c4-9d5f-4afe-b511-e306da856080"
 storage_version_token = "1798004867538544"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "wLq3Qcg9-OjD7YRlRKPd8"
+uri = "file://sulver-cloudflare-pages.zip"
+type = "unspecified"
+title = "Sulver Design — Cloudflare Pages"
+description = "Pacote com o site compilado, Pages Functions, KV e instruções. Antes de publicar, configure o namespace SULVER_KV e os secrets no Cloudflare; use Wrangler ou Git, não o upload arrasta-e-solta."
+logical_id = "56e750df-1571-4e3e-bed1-33a632dd1614"
+content_hash = "sha256:8a8a4fe8e78d816c8ca4f2674be78b3e61b27d4cd70705ba71c3b494c0fffbe2"
+size = 562416
+mtime_ms = 1798033267879
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:7fd6dd7f-9cd1-41dd-8960-1d0dd42c98a8/56e750df-1571-4e3e-bed1-33a632dd1614/dd677bfd-3230-4d16-a0c8-1675ed814583"
+storage_version_token = "1798033414620819"
+content_type = "application/octet-stream"

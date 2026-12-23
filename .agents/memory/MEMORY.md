@@ -1,1 +1,2 @@
 - [Sulver analytics privacy](sulver-analytics-privacy.md) — count visits and interactions without raw IPs or personal visitor identifiers.
+- [Cloudflare Pages Functions publishing](cloudflare-pages-functions.md) — publish this app with Git integration or Wrangler; dashboard drag-and-drop does not build Functions.

@@ -1,3 +1,5 @@
+import { usesPasswordOnlyAdminLogin } from "@/lib/api-mode";
+
 export type AdminSession = {
   authenticated: true;
   csrfToken: string;
@@ -79,12 +81,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getAdminSession = () => request<AdminSession>("session");
 
-const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
-
 export const loginAdmin = (email: string, password: string) =>
   request<AdminSession>("login", {
     method: "POST",
-    body: JSON.stringify(phpApiEnabled ? { password } : { email, password }),
+    body: JSON.stringify(usesPasswordOnlyAdminLogin ? { password } : { email, password }),
   });
 
 export const logoutAdmin = (csrfToken: string) =>

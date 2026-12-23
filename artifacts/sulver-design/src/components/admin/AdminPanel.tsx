@@ -30,6 +30,7 @@ import {
   logoutAdmin,
   markContactResponded,
 } from "@/lib/admin-api";
+import { supportsRespondedContactAction, usesPasswordOnlyAdminLogin } from "@/lib/api-mode";
 
 type LoadState = "loading" | "ready" | "error";
 type PanelTab = "overview" | "contacts" | "conversations";
@@ -284,8 +285,7 @@ function PanelError({ message, retry }: { message: string; retry: () => void }) 
 }
 
 export function AdminPanel() {
-  const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
-  const requiresEmail = !phpApiEnabled;
+  const requiresEmail = !usesPasswordOnlyAdminLogin;
   const [session, setSession] = useState<AdminSession | null>(null);
   const [sessionState, setSessionState] = useState<LoadState>("loading");
   const [sessionError, setSessionError] = useState("");
@@ -655,7 +655,7 @@ export function AdminPanel() {
                             >
                               <MessageCircle className="size-3.5" /> WhatsApp
                             </a>
-                            {phpApiEnabled && !contact.respondedAt && (
+                            {supportsRespondedContactAction && !contact.respondedAt && (
                               <Button
                                 data-testid={`button-mark-contact-responded-${contact.id}`}
                                 size="sm"

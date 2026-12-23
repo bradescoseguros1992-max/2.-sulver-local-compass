@@ -41,6 +41,31 @@ describe("admin API client", () => {
     );
   });
 
+  it("uses password-only login and enables persisted actions in Cloudflare mode", async () => {
+    vi.stubEnv("VITE_SULVER_API_MODE", "cloudflare");
+    vi.resetModules();
+    const [{ loginAdmin: cloudflareLogin }, cloudflareMode] = await Promise.all([
+      import("@/lib/admin-api"),
+      import("@/lib/api-mode"),
+    ]);
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ authenticated: true, csrfToken: "csrf-value" }),
+    });
+
+    await cloudflareLogin("ignored@example.test", "a-long-private-password");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/admin/login",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ password: "a-long-private-password" }),
+      }),
+    );
+    expect(cloudflareMode.usesRemoteServiceApi).toBe(true);
+    expect(cloudflareMode.supportsRespondedContactAction).toBe(true);
+  });
+
   it("sends the CSRF token and consumes the nested contact response", async () => {
     const contact = {
       id: 17,

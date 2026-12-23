@@ -3,12 +3,11 @@ import { MessageCircle, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { trackSiteEvent } from "@/lib/analytics";
+import { usesRemoteServiceApi } from "@/lib/api-mode";
 
 const logoIcon = "/sulver-logo.svg";
 
 type Msg = { id: number; from: "agent" | "user"; text: string; time: string };
-
-const phpApiEnabled = import.meta.env["VITE_SULVER_API_MODE"] === "php";
 
 const quickReplies = [
   "Quero um cardápio digital",
@@ -48,7 +47,7 @@ export function ChatWidget() {
   useEffect(() => {
     if (open && msgs.length === 0) {
       setTyping(true);
-      if (phpApiEnabled) {
+      if (usesRemoteServiceApi) {
         const controller = new AbortController();
         fetch(`${import.meta.env.BASE_URL}api/chat/conversations`, {
           method: "POST",
@@ -109,7 +108,7 @@ export function ChatWidget() {
     setMsgs((m) => [...m, { id: idRef.current++, from: "user", text: clean, time: now() }]);
     setInput("");
     setTyping(true);
-    if (phpApiEnabled) {
+    if (usesRemoteServiceApi) {
       if (!conversationId) {
         setTyping(false);
         setMsgs((m) => [
@@ -225,7 +224,7 @@ export function ChatWidget() {
                 </div>
               </div>
             ))}
-            {phpApiEnabled && !conversationId && !typing && msgs.length > 0 && (
+            {usesRemoteServiceApi && !conversationId && !typing && msgs.length > 0 && (
               <Button
                 type="button"
                 variant="outline"
@@ -250,7 +249,7 @@ export function ChatWidget() {
             )}
           </div>
 
-          {msgs.length <= 1 && !typing && !phpApiEnabled && (
+          {msgs.length <= 1 && !typing && !usesRemoteServiceApi && (
             <div className="flex gap-2 overflow-x-auto border-t border-border bg-background/60 px-3 py-2">
               {quickReplies.map((q) => (
                 <Button
@@ -275,7 +274,7 @@ export function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Digite uma mensagem"
               maxLength={500}
-              disabled={typing || (phpApiEnabled && !conversationId)}
+              disabled={typing || (usesRemoteServiceApi && !conversationId)}
               aria-label="Mensagem"
               className="h-11 flex-1 rounded-full border border-input bg-muted px-4 text-sm outline-none placeholder:text-muted-foreground focus:border-chat"
             />
@@ -284,7 +283,7 @@ export function ChatWidget() {
               size="icon"
               type="submit"
               aria-label="Enviar mensagem"
-              disabled={!input.trim() || typing || (phpApiEnabled && !conversationId)}
+              disabled={!input.trim() || typing || (usesRemoteServiceApi && !conversationId)}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-chat text-chat-foreground transition-transform hover:scale-105 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
