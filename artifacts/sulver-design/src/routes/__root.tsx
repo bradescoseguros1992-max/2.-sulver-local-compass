@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,6 +18,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ChatWidget } from "@/components/site/ChatWidget";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
+import { trackSiteEvent } from "@/lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -134,6 +136,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdminRoute = pathname === "/painel-sulver";
+
+  useEffect(() => {
+    if (!isAdminRoute) trackSiteEvent("page_view", pathname);
+  }, [isAdminRoute, pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -142,14 +150,14 @@ function RootComponent() {
         <img src={techBg} alt="" className="h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/75 to-background" />
       </div>
-      <Header />
+      {!isAdminRoute && <Header />}
       <main className="relative min-h-screen overflow-x-hidden">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </main>
-      <Footer />
-      <ChatWidget />
-      <WhatsAppButton />
+      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <ChatWidget />}
+      {!isAdminRoute && <WhatsAppButton />}
     </QueryClientProvider>
   );
 }

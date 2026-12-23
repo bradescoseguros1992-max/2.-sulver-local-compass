@@ -5,9 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatPhoneBR, quoteSchema } from "@/lib/quote.schema";
+import { trackSiteEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const businessTypes = ["Delivery / Restaurante", "Salão / Barbearia", "Oficina / Borracharia", "Outro"];
+const businessTypes = [
+  "Delivery / Restaurante",
+  "Salão / Barbearia",
+  "Oficina / Borracharia",
+  "Outro",
+];
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
 
@@ -54,6 +60,7 @@ export function QuoteForm() {
       if (!response.ok) {
         throw new Error("Quote request was rejected");
       }
+      trackSiteEvent("quote_request_submitted");
       setStatus("done");
     } catch {
       setStatus("error");
@@ -178,7 +185,13 @@ export function QuoteForm() {
 
       {serverError && <p className="text-sm text-destructive">{serverError}</p>}
 
-      <Button type="submit" variant="hero" size="xl" className="w-full" disabled={status === "sending"}>
+      <Button
+        type="submit"
+        variant="hero"
+        size="xl"
+        className="w-full"
+        disabled={status === "sending"}
+      >
         {status === "sending" ? (
           <>
             <Loader2 className="animate-spin" /> Enviando...

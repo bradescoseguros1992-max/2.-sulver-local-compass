@@ -7,6 +7,8 @@ import { SolutionsGallery } from "@/components/site/SolutionsGallery";
 import { WebsiteDemoExperience } from "@/components/site/WebsiteDemoExperience";
 import { solutions } from "@/components/site/solutions";
 
+const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
@@ -17,6 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
+  useNavigate: () => navigateMock,
 }));
 
 describe("Website solution", () => {
@@ -61,12 +64,25 @@ describe("Website solution", () => {
   });
 
   it("shows the provided CNPJ and keeps admin controls out of the public footer", () => {
+    const { container } = render(<Footer />);
+
+    expect(container.textContent).toContain(
+      "© 2026 Sulver Design • CNPJ: 68.992.280/0001-03 • Todos os direitos reservados.",
+    );
+    expect(screen.queryByText(/admin|painel|login/i)).not.toBeInTheDocument();
+  });
+
+  it("opens the private panel only after five quick clicks on the CNPJ", () => {
+    navigateMock.mockClear();
     render(<Footer />);
 
-    expect(
-      screen.getByText("© 2026 Sulver Design • CNPJ: 68.992.280/0001-03 • Todos os direitos reservados."),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/admin|painel|login/i)).not.toBeInTheDocument();
+    const cnpj = screen.getByRole("button", { name: "CNPJ 68.992.280/0001-03" });
+    for (let click = 0; click < 4; click += 1) fireEvent.click(cnpj);
+    expect(navigateMock).not.toHaveBeenCalled();
+    fireEvent.click(cnpj);
+
+    expect(navigateMock).toHaveBeenCalledTimes(1);
+    expect(navigateMock).toHaveBeenCalledWith({ to: "/painel-sulver" });
   });
 
   it("renders the website-specific demo from the solution card action", () => {

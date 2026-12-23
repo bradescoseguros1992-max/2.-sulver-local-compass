@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrcamentoRouteImport } from './routes/orcamento'
+import { Route as PainelSulverRouteImport } from './routes/painel-sulver'
 import { Route as SolucoesRouteImport } from './routes/solucoes'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const OrcamentoRoute = OrcamentoRouteImport.update({
   path: '/orcamento',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSulverRoute = PainelSulverRouteImport.update({
+  id: '/painel-sulver',
+  path: '/painel-sulver',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolucoesRoute = SolucoesRouteImport.update({
   id: '/solucoes',
   path: '/solucoes',
@@ -32,30 +38,34 @@ const SolucoesRoute = SolucoesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/painel-sulver': typeof PainelSulverRoute
   '/solucoes': typeof SolucoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/painel-sulver': typeof PainelSulverRoute
   '/solucoes': typeof SolucoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/orcamento': typeof OrcamentoRoute
+  '/painel-sulver': typeof PainelSulverRoute
   '/solucoes': typeof SolucoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/orcamento' | '/solucoes'
+  fullPaths: '/' | '/orcamento' | '/painel-sulver' | '/solucoes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/orcamento' | '/solucoes'
-  id: '__root__' | '/' | '/orcamento' | '/solucoes'
+  to: '/' | '/orcamento' | '/painel-sulver' | '/solucoes'
+  id: '__root__' | '/' | '/orcamento' | '/painel-sulver' | '/solucoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   OrcamentoRoute: typeof OrcamentoRoute
+  PainelSulverRoute: typeof PainelSulverRoute
   SolucoesRoute: typeof SolucoesRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrcamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel-sulver': {
+      id: '/painel-sulver'
+      path: '/painel-sulver'
+      fullPath: '/painel-sulver'
+      preLoaderRoute: typeof PainelSulverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solucoes': {
       id: '/solucoes'
       path: '/solucoes'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OrcamentoRoute: OrcamentoRoute,
+  PainelSulverRoute: PainelSulverRoute,
   SolucoesRoute: SolucoesRoute,
 }
 export const routeTree = rootRouteImport

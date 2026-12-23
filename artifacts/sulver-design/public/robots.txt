@@ -1,14 +1,19 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /painel-sulver
 
 User-agent: Bingbot
 Allow: /
+Disallow: /painel-sulver
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /painel-sulver
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /painel-sulver
 
 User-agent: *
 Allow: /
+Disallow: /painel-sulver

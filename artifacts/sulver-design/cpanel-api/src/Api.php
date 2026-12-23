@@ -17,6 +17,9 @@ final class Api
     {
         $route = Http::route();
         $method = Http::method();
+        if (str_starts_with($route, '/admin/')) {
+            AdminAuth::start();
+        }
         if ($route === '/healthz' && $method === 'GET') {
             Http::respond(200, ['status' => 'ok']);
         }
@@ -28,6 +31,33 @@ final class Api
         }
         if ($route === '/quote-requests' && $method === 'POST') {
             $this->createQuoteRequest();
+        }
+        if ($route === '/analytics/events' && $method === 'POST') {
+            $this->createAnalyticsEvent();
+        }
+        if ($route === '/admin/session' && $method === 'GET') {
+            $this->getAdminSession();
+        }
+        if ($route === '/admin/login' && $method === 'POST') {
+            $this->adminLogin();
+        }
+        if ($route === '/admin/logout' && $method === 'POST') {
+            $this->adminLogout();
+        }
+        if ($route === '/admin/dashboard' && $method === 'GET') {
+            $this->adminDashboard();
+        }
+        if ($route === '/admin/contacts' && $method === 'GET') {
+            $this->adminContacts();
+        }
+        if (preg_match('#^/admin/contacts/([1-9][0-9]*)/responded$#', $route, $matches) && $method === 'POST') {
+            $this->markContactResponded((int) $matches[1]);
+        }
+        if ($route === '/admin/conversations' && $method === 'GET') {
+            $this->adminConversations();
+        }
+        if (preg_match('#^/admin/conversations/([0-9a-f-]{36})$#i', $route, $matches) && $method === 'GET') {
+            $this->adminConversation(strtolower($matches[1]));
         }
         if (in_array($method, ['GET', 'POST', 'OPTIONS'], true)) {
             Http::respond(404, ['error' => 'Rota não encontrada.']);
@@ -127,6 +157,248 @@ final class Api
             'message' => $message !== '' ? $message : null,
         ]);
         Http::respond(201, ['ok' => true]);
+    }
+
+    private function createAnalyticsEvent(): never
+    {
+        $data = Http::jsonBody(2000);
+        Http::requireKeys($data, ['eventName', 'pagePath']);
+        $eventName = is_string($data['eventName'] ?? null) ? trim($data['eventName']) : '';
+        $pagePath = is_string($data['pagePath'] ?? null) ? trim($data['pagePath']) : '';
+        $eventNames = [
+            'page_view',
+            'chat_opened',
+            'chat_message_sent',
+            'quote_request_submitted',
+        ];
+        if (
+            !in_array($eventName, $eventNames, true) ||
+            $pagePath === '' ||
+            strlen($pagePath) > 255 ||
+            !str_starts_with($pagePath, '/') ||
+            str_contains($pagePath, '?') ||
+            str_contains($pagePath, '#')
+        ) {
+            Http::respond(400, ['error' => 'Confira o evento enviado.']);
+        }
+
+        $this->enforceLimit('analytics_event', 120, 60);
+        $statement = $this->pdo->prepare(
+            'INSERT INTO site_events (event_name, page_path) VALUES (:event_name, :page_path)'
+        );
+        $statement->execute(['event_name' => $eventName, 'page_path' => $pagePath]);
+        Http::respond(202, ['ok' => true]);
+    }
+
+    private function getAdminSession(): never
+    {
+        if (!AdminAuth::isConfigured($this->config)) {
+            Http::respond(503, ['error' => 'A senha administrativa ainda não foi configurada.']);
+        }
+        AdminAuth::requireAuthenticated();
+        Http::respond(200, ['authenticated' => true, 'csrfToken' => AdminAuth::csrfToken()]);
+    }
+
+    private function adminLogin(): never
+    {
+        Http::requireSameOrigin();
+        if (!AdminAuth::isConfigured($this->config)) {
+            Http::respond(503, ['error' => 'A senha administrativa ainda não foi configurada.']);
+        }
+        $this->enforceLimit('admin_login', 5, 900);
+        $data = Http::jsonBody(2000);
+        Http::requireKeys($data, ['password']);
+        $password = is_string($data['password'] ?? null) ? $data['password'] : '';
+        if (
+            strlen($password) < 12 ||
+            strlen($password) > 72 ||
+            !password_verify($password, (string) $this->config['admin_password_hash'])
+        ) {
+            Http::respond(401, ['error' => 'Senha inválida.']);
+        }
+
+        $csrfToken = AdminAuth::login();
+        Http::respond(200, ['authenticated' => true, 'csrfToken' => $csrfToken]);
+    }
+
+    private function adminLogout(): never
+    {
+        Http::requireSameOrigin();
+        AdminAuth::requireAuthenticated();
+        AdminAuth::requireCsrf();
+        AdminAuth::logout();
+        Http::respond(200, ['ok' => true]);
+    }
+
+    private function adminDashboard(): never
+    {
+        AdminAuth::requireAuthenticated();
+        $events = $this->pdo->query(
+            "SELECT
+                COALESCE(SUM(event_name = 'page_view'), 0) AS visits30d,
+                COALESCE(SUM(event_name <> 'page_view'), 0) AS interactions30d
+             FROM site_events
+             WHERE created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)"
+        )->fetch();
+        $counts = $this->pdo->query(
+            'SELECT
+                (SELECT COUNT(*) FROM chat_conversations) AS conversations,
+                (SELECT COUNT(*) FROM quote_requests) AS quoteRequests,
+                (SELECT COUNT(*) FROM quote_requests q
+                 LEFT JOIN admin_contact_status s ON s.quote_request_id = q.id
+                 WHERE s.quote_request_id IS NULL) AS openContacts'
+        )->fetch();
+        Http::respond(200, [
+            'visits30d' => (int) ($events['visits30d'] ?? 0),
+            'interactions30d' => (int) ($events['interactions30d'] ?? 0),
+            'conversations' => (int) ($counts['conversations'] ?? 0),
+            'quoteRequests' => (int) ($counts['quoteRequests'] ?? 0),
+            'openContacts' => (int) ($counts['openContacts'] ?? 0),
+        ]);
+    }
+
+    private function adminContacts(): never
+    {
+        AdminAuth::requireAuthenticated();
+        $statement = $this->pdo->query(
+            "SELECT
+                q.id,
+                q.name,
+                q.phone,
+                q.email,
+                q.business_type AS businessType,
+                q.message,
+                DATE_FORMAT(q.created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt,
+                DATE_FORMAT(s.responded_at, '%Y-%m-%dT%H:%i:%sZ') AS respondedAt
+             FROM quote_requests q
+             LEFT JOIN admin_contact_status s ON s.quote_request_id = q.id
+             ORDER BY q.created_at DESC, q.id DESC
+             LIMIT 100"
+        );
+        $contacts = $statement->fetchAll();
+        foreach ($contacts as &$contact) {
+            $contact['id'] = (int) $contact['id'];
+        }
+        unset($contact);
+        Http::respond(200, ['contacts' => $contacts]);
+    }
+
+    private function markContactResponded(int $contactId): never
+    {
+        AdminAuth::requireAuthenticated();
+        Http::requireSameOrigin();
+        AdminAuth::requireCsrf();
+        Http::requireKeys(Http::jsonBody(1000), []);
+
+        $exists = $this->pdo->prepare('SELECT id FROM quote_requests WHERE id = :id');
+        $exists->execute(['id' => $contactId]);
+        if (!$exists->fetch()) {
+            Http::respond(404, ['error' => 'Pedido não encontrado.']);
+        }
+
+        $statement = $this->pdo->prepare(
+            'INSERT INTO admin_contact_status (quote_request_id, responded_at)
+             VALUES (:id, UTC_TIMESTAMP())
+             ON DUPLICATE KEY UPDATE responded_at = COALESCE(responded_at, UTC_TIMESTAMP())'
+        );
+        $statement->execute(['id' => $contactId]);
+
+        $contact = $this->getContact($contactId);
+        Http::respond(200, ['contact' => $contact]);
+    }
+
+    private function adminConversations(): never
+    {
+        AdminAuth::requireAuthenticated();
+        $statement = $this->pdo->query(
+            "SELECT
+                c.id,
+                DATE_FORMAT(c.created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt,
+                COALESCE(
+                    DATE_FORMAT(MAX(m.created_at), '%Y-%m-%dT%H:%i:%sZ'),
+                    DATE_FORMAT(c.created_at, '%Y-%m-%dT%H:%i:%sZ')
+                ) AS lastMessageAt,
+                COALESCE(
+                    (SELECT recent.content FROM chat_messages recent
+                     WHERE recent.conversation_id = c.id ORDER BY recent.id DESC LIMIT 1),
+                    ''
+                ) AS lastMessage,
+                COUNT(m.id) AS messageCount
+             FROM chat_conversations c
+             LEFT JOIN chat_messages m ON m.conversation_id = c.id
+             GROUP BY c.id, c.created_at
+             ORDER BY c.created_at DESC
+             LIMIT 100"
+        );
+        $conversations = $statement->fetchAll();
+        foreach ($conversations as &$conversation) {
+            $conversation['messageCount'] = (int) $conversation['messageCount'];
+        }
+        unset($conversation);
+        Http::respond(200, ['conversations' => $conversations]);
+    }
+
+    private function adminConversation(string $conversationId): never
+    {
+        AdminAuth::requireAuthenticated();
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $conversationId)) {
+            Http::respond(404, ['error' => 'Conversa não encontrada.']);
+        }
+
+        $conversationQuery = $this->pdo->prepare(
+            "SELECT id, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt
+             FROM chat_conversations WHERE id = :id"
+        );
+        $conversationQuery->execute(['id' => $conversationId]);
+        $conversation = $conversationQuery->fetch();
+        if (!$conversation) {
+            Http::respond(404, ['error' => 'Conversa não encontrada.']);
+        }
+
+        $messagesQuery = $this->pdo->prepare(
+            "SELECT
+                id,
+                role,
+                content,
+                DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt
+             FROM chat_messages
+             WHERE conversation_id = :id
+             ORDER BY id ASC
+             LIMIT 500"
+        );
+        $messagesQuery->execute(['id' => $conversationId]);
+        $messages = $messagesQuery->fetchAll();
+        foreach ($messages as &$message) {
+            $message['id'] = (int) $message['id'];
+        }
+        unset($message);
+        $conversation['messages'] = $messages;
+        Http::respond(200, ['conversation' => $conversation]);
+    }
+
+    private function getContact(int $contactId): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT
+                q.id,
+                q.name,
+                q.phone,
+                q.email,
+                q.business_type AS businessType,
+                q.message,
+                DATE_FORMAT(q.created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt,
+                DATE_FORMAT(s.responded_at, '%Y-%m-%dT%H:%i:%sZ') AS respondedAt
+             FROM quote_requests q
+             LEFT JOIN admin_contact_status s ON s.quote_request_id = q.id
+             WHERE q.id = :id"
+        );
+        $statement->execute(['id' => $contactId]);
+        $contact = $statement->fetch();
+        if (!$contact) {
+            throw new \RuntimeException('Contact disappeared after being marked as responded');
+        }
+        $contact['id'] = (int) $contact['id'];
+        return $contact;
     }
 
     private function storeMessage(string $conversationId, string $role, string $content): void

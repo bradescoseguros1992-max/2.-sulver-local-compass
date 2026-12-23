@@ -1,0 +1,1 @@
+- [Sulver analytics privacy](sulver-analytics-privacy.md) — count visits and interactions without raw IPs or personal visitor identifiers.

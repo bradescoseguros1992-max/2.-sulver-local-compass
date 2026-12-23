@@ -44,6 +44,24 @@ final class Http
         }
     }
 
+    public static function requireSameOrigin(): void
+    {
+        $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+        $expectedHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $parts = $origin !== '' ? parse_url($origin) : false;
+        $originHost = is_array($parts) && isset($parts['host'])
+            ? strtolower((string) $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : ''))
+            : '';
+        if (
+            !is_array($parts) ||
+            strtolower((string) ($parts['scheme'] ?? '')) !== 'https' ||
+            $expectedHost === '' ||
+            $originHost !== $expectedHost
+        ) {
+            self::respond(403, ['error' => 'A solicitação não pôde ser validada.']);
+        }
+    }
+
     public static function clientAddress(): string
     {
         $address = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');

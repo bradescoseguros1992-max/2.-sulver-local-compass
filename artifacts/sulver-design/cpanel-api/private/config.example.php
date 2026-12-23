@@ -15,4 +15,7 @@ return [
     // Crie sua chave no Google AI Studio; nunca coloque esta chave no frontend.
     'gemini_api_key' => 'SUA_CHAVE_GEMINI',
     'gemini_model' => 'gemini-3.5-flash-lite',
+
+    // Gere o hash com password_hash($senha, PASSWORD_DEFAULT) e mantenha-o fora de public_html.
+    'admin_password_hash' => 'COLE_AQUI_O_HASH_GERADO_COM_PASSWORD_HASH',
 ];

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { trackSiteEvent } from "@/lib/analytics";
 
 const logoIcon = "/sulver-logo.svg";
 
@@ -104,6 +105,7 @@ export function ChatWidget() {
   function send(text: string) {
     const clean = text.trim().slice(0, 500);
     if (!clean || typing) return;
+    trackSiteEvent("chat_message_sent");
     setMsgs((m) => [...m, { id: idRef.current++, from: "user", text: clean, time: now() }]);
     setInput("");
     setTyping(true);
@@ -295,7 +297,10 @@ export function ChatWidget() {
         variant="ghost"
         size="icon"
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) trackSiteEvent("chat_opened");
+          setOpen((v) => !v);
+        }}
         aria-label={open ? "Fechar chat" : "Abrir chat de atendimento"}
         title={open ? "Fechar assistente" : "Assistente virtual"}
         className="relative flex h-11 w-11 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground shadow-card transition-transform hover:scale-105 hover:bg-secondary hover:text-foreground"
