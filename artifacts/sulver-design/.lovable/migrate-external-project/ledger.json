@@ -1,0 +1,82 @@
+{
+  "source": "https://github.com/suporte210/sulver-local-solutions.git",
+  "capabilities": [
+    {
+      "capability": "application code and routes /, /solucoes, /orcamento",
+      "source": "TanStack Start repository",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; all routes were exercised in desktop and mobile browsers."
+    },
+    {
+      "capability": "quote_requests schema",
+      "source": "drizzle/migrations/0000_migration.sql",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; the table was created in Lovable Cloud."
+    },
+    {
+      "capability": "existing quote request records",
+      "source": "No record export in repository",
+      "outcome": "migrate",
+      "status": "blocked",
+      "next_action": "Request a CSV or JSON export of quote_requests from the previous project."
+    },
+    {
+      "capability": "visitor authentication and imported users",
+      "source": "No sign-in or account flow found in application routes",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "private quote submission authorization",
+      "source": "Server-side insert; RLS enabled with no public read policies",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; the schema preserves server-only writes and no public table grants."
+    },
+    {
+      "capability": "static images and brand assets",
+      "source": "src/assets and public",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; images rendered and the legacy logo pointer was replaced."
+    },
+    {
+      "capability": "WhatsApp contact link and Google Fonts",
+      "source": "src/lib/contact.ts and src/routes/__root.tsx",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None; contact tests passed and fonts rendered without request errors."
+    },
+    {
+      "capability": "quote submission endpoint",
+      "source": "src/lib/quote.functions.ts",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; a real test submission succeeded and was removed."
+    },
+    {
+      "capability": "OAuth callbacks, webhooks, schedules, payments, email and AI",
+      "source": "No production call sites detected",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None."
+    },
+    {
+      "capability": "required secrets and runtime configuration",
+      "source": "Lovable Cloud integration; legacy .env excluded",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; project-managed configuration was generated."
+    },
+    {
+      "capability": "preview cutover and verification",
+      "source": "Imported application",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None; eight automated tests and desktop/mobile browser checks passed."
+    }
+  ]
+}
