@@ -289,11 +289,10 @@
     animation: none;
   }
 }
-/* Correção definitiva de travamento (freeze) no Chromium ao focar inputs */
-*, *::before, *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  scroll-behavior: auto !important;
+/* Correção definitiva para modais/dialogs e foco de inputs */
+[data-state="open"] {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 input:focus,
@@ -302,5 +301,5 @@ select:focus {
   outline: 2px solid #38bdf8 !important;
   outline-offset: 0px !important;
   box-shadow: none !important;
-  transition: none !important;
 }
+
